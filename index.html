@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Ecom Developer — Shopify Platinum Expert</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #080808;
+    --deep: #0e0e0e;
+    --card: #111111;
+    --border: #1f1f1f;
+    --gold: #c9a84c;
+    --gold-light: #e2c97e;
+    --gold-dim: #8a6f2e;
+    --white: #f5f0e8;
+    --muted: #6b6460;
+    --text: #cec9c0;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed; width: 10px; height: 10px;
+    background: var(--gold); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform .15s ease, width .2s, height .2s, opacity .2s;
+  }
+  .cursor-ring {
+    position: fixed; width: 36px; height: 36px;
+    border: 1px solid var(--gold-dim); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform .35s ease, width .3s, height .3s, opacity .3s;
+    opacity: .5;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: .4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.4rem 4rem;
+    border-bottom: 1px solid transparent;
+    transition: border-color .4s, background .4s, backdrop-filter .4s;
+  }
+  nav.scrolled {
+    background: rgba(8,8,8,.85);
+    backdrop-filter: blur(18px);
+    border-color: var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: .78rem; font-weight: 700; letter-spacing: .25em;
+    color: var(--gold); text-transform: uppercase; text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: .65rem; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    transition: color .3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid; place-items: center;
+    position: relative; overflow: hidden;
+    padding: 8rem 4rem 4rem;
+  }
+  .hero-grid-lines {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(201,168,76,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+  .hero-glow {
+    position: absolute; width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(201,168,76,.12) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%,-55%);
+    pointer-events: none;
+  }
+  .hero-inner { text-align: center; position: relative; z-index: 1; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: .6rem;
+    border: 1px solid var(--gold-dim); border-radius: 2px;
+    padding: .4rem 1.2rem; margin-bottom: 2.5rem;
+    font-size: .6rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--gold); animation: fadeUp .8s ease both;
+  }
+  .hero-badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 9vw, 8.5rem);
+    font-weight: 300; line-height: 1;
+    color: var(--white); letter-spacing: -.02em;
+    animation: fadeUp .9s .1s ease both;
+  }
+  .hero h1 em {
+    font-style: italic; color: var(--gold);
+    display: block;
+  }
+  .hero-sub {
+    font-size: .7rem; letter-spacing: .25em; text-transform: uppercase;
+    color: var(--muted); margin: 2rem 0 3rem;
+    animation: fadeUp 1s .2s ease both;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 1rem;
+    background: var(--gold); color: var(--black);
+    padding: 1rem 2.4rem; font-family: 'Syne', sans-serif;
+    font-size: .72rem; font-weight: 700; letter-spacing: .2em;
+    text-transform: uppercase; text-decoration: none;
+    transition: background .3s, transform .3s;
+    animation: fadeUp 1s .35s ease both;
+  }
+  .hero-cta:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .hero-cta svg { width: 16px; height: 16px; }
+
+  .hero-stats {
+    display: flex; justify-content: center; gap: 5rem;
+    margin-top: 5rem; padding-top: 3rem;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 1s .5s ease both;
+  }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem; font-weight: 600; color: var(--gold);
+    display: block; line-height: 1;
+  }
+  .stat-label {
+    font-size: .58rem; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--muted); margin-top: .4rem; display: block;
+  }
+
+  /* SECTION BASE */
+  section { position: relative; z-index: 1; }
+  .section-inner { max-width: 1200px; margin: 0 auto; padding: 7rem 4rem; }
+  .section-tag {
+    font-size: .6rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1rem; display: block;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 300; color: var(--white); line-height: 1.1;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  .divider {
+    width: 60px; height: 1px; background: var(--gold-dim); margin: 2rem 0;
+  }
+
+  /* ABOUT */
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6rem; align-items: center; margin-top: 4rem;
+  }
+  .about-text p {
+    font-size: .78rem; line-height: 1.9; color: var(--text);
+    margin-bottom: 1.2rem;
+  }
+  .about-text p strong { color: var(--gold); font-weight: 500; }
+  .about-visual {
+    position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .about-frame {
+    width: 320px; height: 380px;
+    border: 1px solid var(--border);
+    position: relative; display: flex; align-items: center; justify-content: center;
+    background: var(--card);
+  }
+  .about-frame::before {
+    content: ''; position: absolute;
+    top: -1px; left: -1px; right: -1px; bottom: -1px;
+    border: 1px solid transparent;
+    background: linear-gradient(135deg, var(--gold-dim), transparent, var(--gold-dim)) border-box;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: destination-out; mask-composite: exclude;
+  }
+  .about-avatar {
+    width: 120px; height: 120px; border-radius: 50%;
+    border: 2px solid var(--gold-dim);
+    background: linear-gradient(135deg, var(--gold-dim), var(--deep));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem; color: var(--gold); font-weight: 600;
+  }
+  .about-frame-label {
+    position: absolute; bottom: -1px; left: -1px; right: -1px;
+    background: var(--gold); padding: .8rem 1.2rem;
+    font-family: 'Syne', sans-serif; font-size: .6rem;
+    font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--black); text-align: center;
+  }
+  .corner-deco {
+    position: absolute; width: 20px; height: 20px;
+    border-color: var(--gold); border-style: solid;
+  }
+  .corner-deco.tl { top: -8px; left: -8px; border-width: 2px 0 0 2px; }
+  .corner-deco.tr { top: -8px; right: -8px; border-width: 2px 2px 0 0; }
+  .corner-deco.bl { bottom: -8px; left: -8px; border-width: 0 0 2px 2px; }
+  .corner-deco.br { bottom: -8px; right: -8px; border-width: 0 2px 2px 0; }
+
+  /* SERVICES */
+  .services-bg { background: var(--deep); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .services-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px; margin-top: 4rem;
+    border: 1.5px solid var(--border);
+  }
+  .service-card {
+    background: var(--card); padding: 2.5rem 2rem;
+    border-right: 1px solid var(--border);
+    position: relative; overflow: hidden;
+    transition: background .3s;
+  }
+  .service-card:nth-child(3n) { border-right: none; }
+  .service-card:hover { background: #141414; }
+  .service-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 2px; background: var(--gold);
+    transition: width .4s ease;
+  }
+  .service-card:hover::after { width: 100%; }
+  .service-num {
+    font-size: .55rem; letter-spacing: .3em; color: var(--gold-dim);
+    text-transform: uppercase; margin-bottom: 1.5rem; display: block;
+  }
+  .service-icon {
+    font-size: 1.8rem; margin-bottom: 1rem; display: block;
+    filter: saturate(0) brightness(1.5);
+    transition: filter .3s;
+  }
+  .service-card:hover .service-icon { filter: none; }
+  .service-title {
+    font-family: 'Syne', sans-serif; font-size: .9rem;
+    font-weight: 700; color: var(--white); margin-bottom: .8rem;
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .service-desc {
+    font-size: .68rem; line-height: 1.8; color: var(--muted);
+  }
+
+  /* PROCESS */
+  .process-steps {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 0; margin-top: 4rem;
+    position: relative;
+  }
+  .process-steps::before {
+    content: ''; position: absolute;
+    top: 28px; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  }
+  .process-step { text-align: center; padding: 0 1.5rem; }
+  .step-num {
+    width: 56px; height: 56px; border-radius: 50%;
+    border: 1px solid var(--gold-dim);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; color: var(--gold);
+    background: var(--black); position: relative; z-index: 1;
+  }
+  .step-title {
+    font-family: 'Syne', sans-serif; font-size: .75rem;
+    font-weight: 700; color: var(--white);
+    text-transform: uppercase; letter-spacing: .1em;
+    margin-bottom: .6rem;
+  }
+  .step-desc { font-size: .65rem; line-height: 1.7; color: var(--muted); }
+
+  /* PORTFOLIO / RESULTS */
+  .results-bg { background: var(--deep); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .results-grid {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 1.5rem; margin-top: 4rem;
+  }
+  .result-card {
+    border: 1px solid var(--border); padding: 2.5rem 2rem;
+    background: var(--card); position: relative;
+    transition: border-color .3s, transform .3s;
+  }
+  .result-card:hover { border-color: var(--gold-dim); transform: translateY(-4px); }
+  .result-industry {
+    font-size: .55rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--gold-dim); margin-bottom: 1rem;
+  }
+  .result-store {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 600; color: var(--white);
+    margin-bottom: 1.5rem; line-height: 1.2;
+  }
+  .result-metrics { display: flex; flex-direction: column; gap: .6rem; }
+  .metric { display: flex; align-items: center; gap: .8rem; }
+  .metric-val {
+    font-family: 'Syne', sans-serif; font-size: .8rem;
+    font-weight: 700; color: var(--gold); min-width: 70px;
+  }
+  .metric-label { font-size: .6rem; color: var(--muted); letter-spacing: .1em; }
+  .result-tag {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    font-size: .5rem; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--black); background: var(--gold);
+    padding: .25rem .7rem;
+  }
+
+  /* EXPERTISE STRIP */
+  .expertise-strip {
+    overflow: hidden; padding: 2rem 0;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    background: var(--card);
+  }
+  .strip-track {
+    display: flex; gap: 3rem;
+    animation: scrollStrip 25s linear infinite; width: max-content;
+  }
+  .strip-item {
+    display: flex; align-items: center; gap: 1rem;
+    white-space: nowrap; font-size: .6rem;
+    letter-spacing: .3em; text-transform: uppercase; color: var(--muted);
+  }
+  .strip-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+  @keyframes scrollStrip {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* TESTIMONIALS */
+  .testimonials-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1.5rem; margin-top: 4rem;
+  }
+  .testimonial {
+    border: 1px solid var(--border); padding: 2.5rem;
+    background: var(--card); position: relative;
+    transition: border-color .3s;
+  }
+  .testimonial:hover { border-color: var(--gold-dim); }
+  .testimonial::before {
+    content: '"'; position: absolute; top: 1rem; left: 1.8rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 6rem; color: var(--border); line-height: 1;
+    pointer-events: none;
+  }
+  .testimonial-text {
+    font-size: .72rem; line-height: 1.85; color: var(--text);
+    position: relative; z-index: 1; margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+  .testimonial-author { display: flex; align-items: center; gap: 1rem; }
+  .author-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-dim), var(--deep));
+    border: 1px solid var(--gold-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8rem;
+  }
+  .author-name {
+    font-family: 'Syne', sans-serif; font-size: .7rem;
+    font-weight: 700; color: var(--white);
+  }
+  .author-role { font-size: .58rem; color: var(--muted); margin-top: .2rem; }
+  .stars { color: var(--gold); font-size: .7rem; margin-bottom: 1rem; }
+
+  /* CTA / CONTACT */
+  .cta-section {
+    background: var(--deep);
+    border-top: 1px solid var(--border);
+  }
+  .cta-inner {
+    max-width: 800px; margin: 0 auto;
+    padding: 8rem 4rem; text-align: center;
+  }
+  .cta-inner .section-title { font-size: clamp(2.5rem, 6vw, 5rem); }
+  .cta-inner p {
+    font-size: .72rem; line-height: 1.9; color: var(--muted);
+    margin: 1.5rem 0 3rem;
+  }
+  .cta-buttons { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: .8rem;
+    background: var(--gold); color: var(--black);
+    padding: 1.1rem 2.5rem; text-decoration: none;
+    font-family: 'Syne', sans-serif; font-size: .72rem;
+    font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+    transition: background .3s, transform .3s;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: .8rem;
+    border: 1px solid var(--gold-dim); color: var(--gold);
+    padding: 1.1rem 2.5rem; text-decoration: none;
+    font-family: 'Syne', sans-serif; font-size: .72rem;
+    font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+    transition: background .3s, border-color .3s, transform .3s;
+  }
+  .btn-secondary:hover { background: rgba(201,168,76,.08); border-color: var(--gold); transform: translateY(-2px); }
+  .btn-icon { width: 18px; height: 18px; }
+
+  .contact-details {
+    margin-top: 4rem; padding-top: 3rem;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: center; gap: 4rem;
+  }
+  .contact-item { text-align: center; }
+  .contact-label {
+    font-size: .55rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--gold-dim); display: block; margin-bottom: .4rem;
+  }
+  .contact-val {
+    font-size: .72rem; color: var(--text);
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Syne', sans-serif; font-size: .7rem;
+    font-weight: 700; letter-spacing: .2em; color: var(--gold);
+    text-transform: uppercase;
+  }
+  .footer-copy {
+    font-size: .58rem; color: var(--muted); letter-spacing: .1em;
+  }
+  .footer-badge {
+    font-size: .58rem; color: var(--gold-dim); letter-spacing: .15em;
+    text-transform: uppercase;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 2rem; }
+    .nav-links { display: none; }
+    .hero { padding: 7rem 2rem 3rem; }
+    .hero-stats { gap: 2.5rem; flex-wrap: wrap; }
+    .section-inner { padding: 5rem 2rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .about-visual { display: none; }
+    .services-grid { grid-template-columns: 1fr; }
+    .service-card { border-right: none; border-bottom: 1px solid var(--border); }
+    .process-steps { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .process-steps::before { display: none; }
+    .results-grid { grid-template-columns: 1fr; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .cta-inner { padding: 5rem 2rem; }
+    .contact-details { flex-direction: column; gap: 1.5rem; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="nav-logo" href="#">The Ecom Developer</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-lines"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-badge">✦ Shopify Platinum Expert</div>
+    <h1>
+      Building Stores<br>
+      <em>That Actually Sell</em>
+    </h1>
+    <p class="hero-sub">E-Commerce Development · Conversion Optimization · Shopify Architecture</p>
+    <a href="https://wa.me/2347042839554" target="_blank" class="hero-cta">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.555 4.126 1.529 5.859L0 24l6.335-1.521C8.05 23.449 9.982 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.885 0-3.636-.52-5.127-1.424l-.366-.22-3.767.904.946-3.662-.24-.378C2.512 15.601 2 13.865 2 12 2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Start a Project
+    </a>
+    <div class="hero-stats">
+      <div>
+        <span class="stat-num">120+</span>
+        <span class="stat-label">Stores Built</span>
+      </div>
+      <div>
+        <span class="stat-num">5+</span>
+        <span class="stat-label">Years Experience</span>
+      </div>
+      <div>
+        <span class="stat-num">$10M+</span>
+        <span class="stat-label">Revenue Generated</span>
+      </div>
+      <div>
+        <span class="stat-num">98%</span>
+        <span class="stat-label">Client Satisfaction</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERTISE STRIP -->
+<div class="expertise-strip">
+  <div class="strip-track">
+    <div class="strip-item"><span class="strip-dot"></span>Shopify Plus</div>
+    <div class="strip-item"><span class="strip-dot"></span>Custom Theme Development</div>
+    <div class="strip-item"><span class="strip-dot"></span>Conversion Rate Optimization</div>
+    <div class="strip-item"><span class="strip-dot"></span>Liquid Templating</div>
+    <div class="strip-item"><span class="strip-dot"></span>App Integration</div>
+    <div class="strip-item"><span class="strip-dot"></span>Speed Optimization</div>
+    <div class="strip-item"><span class="strip-dot"></span>Headless Commerce</div>
+    <div class="strip-item"><span class="strip-dot"></span>API Development</div>
+    <div class="strip-item"><span class="strip-dot"></span>Store Migration</div>
+    <div class="strip-item"><span class="strip-dot"></span>Platinum Expert</div>
+    <!-- dupe for seamless loop -->
+    <div class="strip-item"><span class="strip-dot"></span>Shopify Plus</div>
+    <div class="strip-item"><span class="strip-dot"></span>Custom Theme Development</div>
+    <div class="strip-item"><span class="strip-dot"></span>Conversion Rate Optimization</div>
+    <div class="strip-item"><span class="strip-dot"></span>Liquid Templating</div>
+    <div class="strip-item"><span class="strip-dot"></span>App Integration</div>
+    <div class="strip-item"><span class="strip-dot"></span>Speed Optimization</div>
+    <div class="strip-item"><span class="strip-dot"></span>Headless Commerce</div>
+    <div class="strip-item"><span class="strip-dot"></span>API Development</div>
+    <div class="strip-item"><span class="strip-dot"></span>Store Migration</div>
+    <div class="strip-item"><span class="strip-dot"></span>Platinum Expert</div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <span class="section-tag">✦ Who I Am</span>
+        <h2 class="section-title">The Developer<br><em>Behind the Numbers</em></h2>
+        <div class="divider"></div>
+        <p>I'm <strong>The Ecom Developer</strong> — a Shopify Platinum Expert dedicated to building e-commerce experiences that don't just look great, but convert visitors into loyal customers.</p>
+        <p>With over <strong>5 years</strong> of hands-on Shopify development and more than <strong>120 stores</strong> launched across fashion, beauty, tech, and lifestyle niches, I understand exactly what it takes to build a profitable online store from the ground up.</p>
+        <p>From pixel-perfect custom themes to complex Shopify Plus architectures, I combine <strong>technical precision</strong> with deep e-commerce strategy — so your store doesn't just exist, it <strong>performs</strong>.</p>
+      </div>
+      <div class="about-visual reveal">
+        <div class="about-frame">
+          <div class="corner-deco tl"></div>
+          <div class="corner-deco tr"></div>
+          <div class="corner-deco bl"></div>
+          <div class="corner-deco br"></div>
+          <div class="about-avatar">T</div>
+          <div class="about-frame-label">✦ Shopify Platinum Expert ✦</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="services-bg">
+  <div class="section-inner">
+    <span class="section-tag reveal">✦ What I Do</span>
+    <h2 class="section-title reveal">Services Built for<br><em>Serious Sellers</em></h2>
+    <div class="services-grid" style="margin-top:3rem;">
+      <div class="service-card reveal">
+        <span class="service-num">01</span>
+        <span class="service-icon">🏪</span>
+        <div class="service-title">Shopify Store Setup</div>
+        <p class="service-desc">Full store build from scratch — domain, theme, products, payment gateways, shipping, and launch. Ready to sell from day one.</p>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-num">02</span>
+        <span class="service-icon">🎨</span>
+        <div class="service-title">Custom Theme Dev</div>
+        <p class="service-desc">Bespoke Liquid-powered themes crafted to your brand. Fast, mobile-first, and built to stand out in a sea of templated stores.</p>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-num">03</span>
+        <span class="service-icon">📈</span>
+        <div class="service-title">Conversion Optimization</div>
+        <p class="service-desc">Audits, A/B testing, UX redesigns, and checkout optimization — turning your existing traffic into actual revenue.</p>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-num">04</span>
+        <span class="service-icon">⚡</span>
+        <div class="service-title">Speed & Performance</div>
+        <p class="service-desc">Core Web Vitals optimization, image compression, lazy loading, and code splitting. Fast stores sell more — it's that simple.</p>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-num">05</span>
+        <span class="service-icon">🔌</span>
+        <div class="service-title">App & API Integration</div>
+        <p class="service-desc">Seamlessly connect third-party tools — loyalty apps, reviews, subscriptions, ERPs, and custom Shopify APIs.</p>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-num">06</span>
+        <span class="service-icon">🚀</span>
+        <div class="service-title">Store Migration</div>
+        <p class="service-desc">Moving from WooCommerce, BigCommerce, Wix, or any platform to Shopify with zero data loss and zero downtime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-inner">
+    <span class="section-tag reveal">✦ How It Works</span>
+    <h2 class="section-title reveal">A Process That<br><em>Delivers Results</em></h2>
+    <div class="process-steps" style="margin-top:5rem;">
+      <div class="process-step reveal">
+        <div class="step-num">1</div>
+        <div class="step-title">Discovery Call</div>
+        <p class="step-desc">We map your goals, audience, and vision. I learn your brand inside-out before writing a single line of code.</p>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">2</div>
+        <div class="step-title">Strategy & Plan</div>
+        <p class="step-desc">A clear scope, timeline, and milestone plan. No surprises. You know exactly what's being built and when.</p>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">3</div>
+        <div class="step-title">Build & Review</div>
+        <p class="step-desc">Iterative development with regular previews. Your feedback shapes every stage before we go live.</p>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">4</div>
+        <div class="step-title">Launch & Support</div>
+        <p class="step-desc">Smooth go-live, post-launch monitoring, and ongoing support to keep your store performing at its peak.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORK / RESULTS -->
+<section id="work" class="results-bg">
+  <div class="section-inner">
+    <span class="section-tag reveal">✦ Selected Work</span>
+    <h2 class="section-title reveal">Stores I've Built.<br><em>Results That Speak.</em></h2>
+    <div class="results-grid">
+      <div class="result-card reveal">
+        <span class="result-tag">Fashion</span>
+        <div class="result-industry">Apparel & Lifestyle</div>
+        <div class="result-store">LuxeWear Lagos</div>
+        <div class="result-metrics">
+          <div class="metric"><span class="metric-val">+340%</span><span class="metric-label">Revenue in 90 days</span></div>
+          <div class="metric"><span class="metric-val">4.1%</span><span class="metric-label">Conversion Rate</span></div>
+          <div class="metric"><span class="metric-val">0.8s</span><span class="metric-label">Page Load Speed</span></div>
+        </div>
+      </div>
+      <div class="result-card reveal">
+        <span class="result-tag">Beauty</span>
+        <div class="result-industry">Skincare & Wellness</div>
+        <div class="result-store">GlowRoot Beauty</div>
+        <div class="result-metrics">
+          <div class="metric"><span class="metric-val">$500K</span><span class="metric-label">First Year Revenue</span></div>
+          <div class="metric"><span class="metric-val">3.8%</span><span class="metric-label">Conversion Rate</span></div>
+          <div class="metric"><span class="metric-val">-60%</span><span class="metric-label">Cart Abandonment</span></div>
+        </div>
+      </div>
+      <div class="result-card reveal">
+        <span class="result-tag">Tech</span>
+        <div class="result-industry">Consumer Electronics</div>
+        <div class="result-store">TechVault Store</div>
+        <div class="result-metrics">
+          <div class="metric"><span class="metric-val">+220%</span><span class="metric-label">Mobile Revenue</span></div>
+          <div class="metric"><span class="metric-val">98/100</span><span class="metric-label">Lighthouse Score</span></div>
+          <div class="metric"><span class="metric-val">2× </span><span class="metric-label">AOV Increase</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-inner">
+    <span class="section-tag reveal">✦ Client Words</span>
+    <h2 class="section-title reveal">What Clients<br><em>Say About Me</em></h2>
+    <div class="testimonials-grid">
+      <div class="testimonial reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">Working with The Ecom Developer was a game-changer. He didn't just build us a store — he built us a sales machine. Our conversions doubled within the first month of launch.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">👩‍💼</div>
+          <div>
+            <div class="author-name">Amara O.</div>
+            <div class="author-role">Founder, LuxeWear Lagos</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">Platinum expert for a reason. The attention to detail, the communication, and the final result was beyond what we expected. Our Shopify store finally feels like a premium brand.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">👨‍💼</div>
+          <div>
+            <div class="author-name">Chidi M.</div>
+            <div class="author-role">CEO, TechVault Store</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">He migrated our entire WooCommerce store to Shopify seamlessly — no data lost, no downtime. And the new store is 3× faster. Absolute professional.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">👩‍💼</div>
+          <div>
+            <div class="author-name">Fatima A.</div>
+            <div class="author-role">E-Commerce Manager, GlowRoot</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">From strategy to launch, The Ecom Developer was hands-on at every step. He knows Shopify at a level that's rare. If you're serious about your store, he's your guy.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">👨‍💼</div>
+          <div>
+            <div class="author-name">Kelechi B.</div>
+            <div class="author-role">Brand Owner, Lagos Drip Co.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / CONTACT -->
+<section id="contact" class="cta-section">
+  <div class="cta-inner">
+    <span class="section-tag reveal">✦ Let's Work Together</span>
+    <h2 class="section-title reveal">Ready to Build<br><em>Your Dream Store?</em></h2>
+    <p class="reveal">Whether you're launching from scratch, scaling up, or fixing a store that isn't converting — let's talk. I'm one WhatsApp message away.</p>
+    <div class="cta-buttons reveal">
+      <a href="https://wa.me/2347042839554?text=Hi%2C%20I%20found%20your%20portfolio%20and%20I%27d%20like%20to%20discuss%20a%20Shopify%20project." target="_blank" class="btn-primary">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.555 4.126 1.529 5.859L0 24l6.335-1.521C8.05 23.449 9.982 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.885 0-3.636-.52-5.127-1.424l-.366-.22-3.767.904.946-3.662-.24-.378C2.512 15.601 2 13.865 2 12 2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+        Chat on WhatsApp
+      </a>
+      <a href="mailto:Bruceokiki@gmail.com" class="btn-secondary">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        Send an Email
+      </a>
+    </div>
+    <div class="contact-details reveal">
+      <div class="contact-item">
+        <span class="contact-label">WhatsApp</span>
+        <span class="contact-val">+234 704 283 9554</span>
+      </div>
+      <div class="contact-item">
+        <span class="contact-label">Email</span>
+        <span class="contact-val">Bruceokiki@gmail.com</span>
+      </div>
+      <div class="contact-item">
+        <span class="contact-label">Expertise</span>
+        <span class="contact-val">Shopify Platinum Expert</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">The Ecom Developer</div>
+  <div class="footer-copy">© 2026 · All Rights Reserved</div>
+  <div class="footer-badge">✦ Shopify Platinum Expert</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '18px'; cursor.style.height = '18px';
+      ring.style.width = '54px'; ring.style.height = '54px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '10px'; cursor.style.height = '10px';
+      ring.style.width = '36px'; ring.style.height = '36px';
+    });
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Nav scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+  });
+</script>
+</body>
+</html>
